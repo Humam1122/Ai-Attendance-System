@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face Attendance · UI Preview</title>
+  <style>
+    :root {
+      --page: #FFFFFF;
+      --panel: #F7F7F5;
+      --border: #E6E5E1;
+      --text: #2F2F2F;
+      --muted: #686862;
+      --action: #1F6FB8;
+      --present: #2E7D4F;
+      --review: #8F5300;
+      --absent: #B3362C;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 400;
+      line-height: 1.5;
+      text-align: left;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    .preview-banner {
+      background: #EAF2F8;
+      border-bottom: 1px solid #D5E5F1;
+      color: var(--action);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 0.55rem 1.25rem;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .topbar {
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem max(1.25rem, calc((100vw - 1280px) / 2));
+    }
+    .brand { align-items: center; display: flex; gap: 0.75rem; }
+    .brand-mark {
+      align-items: center;
+      background: #EAF2F8;
+      border: 1px solid #D5E5F1;
+      border-radius: var(--radius);
+      color: var(--action);
+      display: flex;
+      height: 2.6rem;
+      justify-content: center;
+      width: 2.6rem;
+    }
+    .brand h1 { font-size: 1.05rem; font-weight: 600; margin: 0; }
+    .brand p { color: var(--muted); font-size: 0.78rem; margin: 0; }
+    .role-switch {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      padding: 0.2rem;
+    }
+    .role-button {
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.45rem 0.8rem;
+    }
+    .role-button.active { background: var(--page); color: var(--action); }
+    .app-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100vh - 150px); }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+    }
+    .sidebar-label { color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; margin: 0 0.65rem 0.75rem; text-transform: uppercase; }
+    .nav-button {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      color: var(--muted);
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-button:hover { color: var(--action); }
+    .nav-button.active { background: var(--page); border-color: var(--border); color: var(--action); }
+    .sidebar-note { border-top: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; margin-top: 2rem; padding: 1rem 0.65rem 0; }
+    .main { margin: 0 auto; max-width: 1120px; padding: 2rem 1.5rem 3rem; width: 100%; }
+    .page-heading { align-items: flex-start; display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+    .eyebrow { color: var(--action); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; margin: 0 0 0.35rem; text-transform: uppercase; }
+    h2, h3, p { margin-top: 0; }
+    h2 { font-size: 1.45rem; font-weight: 600; margin-bottom: 0.35rem; }
+    h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .lead, .muted { color: var(--muted); }
+    .lead { margin-bottom: 0; }
+    .button {
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.6rem 0.9rem;
+    }
+    .button.primary { background: var(--action); color: #FFFFFF; }
+    .button.secondary { background: var(--page); border-color: var(--border); color: var(--text); }
+    .button:hover { border-color: var(--action); }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+    .panel + .panel { margin-top: 1rem; }
+    .panel-heading { align-items: flex-start; display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .panel-heading h2, .panel-heading h3 { margin-bottom: 0; }
+    .metric-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 1.25rem; }
+    .metric { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+    .metric strong { display: block; font-size: 1.65rem; font-weight: 600; line-height: 1.2; }
+    .metric span { color: var(--muted); font-size: 0.8rem; }
+    .two-column { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+    .card-list { display: grid; gap: 0.65rem; }
+    .item-card { background: var(--page); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.9rem; }
+    .item-top { align-items: center; display: flex; justify-content: space-between; gap: 0.75rem; }
+    .item-card p { color: var(--muted); font-size: 0.8rem; margin: 0.3rem 0 0; }
+    .code { color: var(--action); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; }
+    .status { border: 1px solid var(--border); border-radius: var(--radius); display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.5rem; white-space: nowrap; }
+    .status.present, .status.open, .status.active { background: #EDF5F0; border-color: #CFE3D6; color: var(--present); }
+    .status.review, .status.unknown { background: #FBF3E7; border-color: #EADCC8; color: var(--review); }
+    .status.absent { background: #FAEFED; border-color: #ECD4D0; color: var(--absent); }
+    .status.neutral { background: var(--panel); color: var(--muted); }
+    .quick-actions { display: grid; gap: 0.6rem; }
+    .quick-actions .button { text-align: left; }
+    .note { background: #EAF2F8; border-radius: var(--radius); color: var(--action); font-size: 0.8rem; padding: 0.75rem; }
+    .steps { color: var(--muted); margin: 0; padding-left: 1.2rem; }
+    .steps li { margin-bottom: 0.55rem; }
+    .upload-box { align-items: center; background: var(--page); border: 1px dashed #C9C8C2; border-radius: var(--radius); display: flex; gap: 1rem; padding: 1.25rem; }
+    .upload-icon { color: var(--action); flex: 0 0 auto; }
+    .upload-box p { color: var(--muted); font-size: 0.82rem; margin: 0.25rem 0 0; }
+    .face-row { align-items: center; display: flex; gap: 0.75rem; }
+    .avatar { align-items: center; background: #EAF2F8; border-radius: 50%; color: var(--action); display: flex; flex: 0 0 auto; font-size: 0.75rem; font-weight: 600; height: 2.25rem; justify-content: center; width: 2.25rem; }
+    .face-row > div:nth-child(2) { flex: 1; }
+    .face-row p { margin: 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: separate; border-spacing: 0; font-size: 0.85rem; width: 100%; }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.7rem; text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .flag { color: var(--absent); font-weight: 500; }
+    .ok { color: var(--present); font-weight: 500; }
+    .camera-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.75fr); }
+    .camera-frame { align-items: center; background: var(--page); border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; justify-content: center; min-height: 300px; padding: 1rem; text-align: center; }
+    .camera-frame svg { color: #9AA8B2; margin-bottom: 0.75rem; }
+    .camera-frame p { color: var(--muted); font-size: 0.85rem; margin: 0.25rem 0 0; }
+    .camera-controls { display: grid; gap: 0.6rem; align-content: start; }
+    .capture-row { display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
+    .capture-box { background: var(--page); border: 1px solid var(--border); border-radius: var(--radius); color: var(--muted); font-size: 0.8rem; padding: 1rem; text-align: center; }
+    .capture-box strong { color: var(--text); display: block; font-size: 0.85rem; margin-bottom: 0.25rem; }
+    .history-list { display: grid; gap: 0.65rem; }
+    .footer { color: var(--muted); font-size: 0.75rem; padding: 0 1.25rem 1.5rem; text-align: center; }
+    .toast { background: #EDF5F0; border: 1px solid #CFE3D6; border-radius: var(--radius); color: var(--present); display: none; font-size: 0.82rem; margin-top: 1rem; padding: 0.75rem; }
+    .toast.visible { display: block; }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { border-bottom: 1px solid var(--border); border-right: 0; padding: 0.75rem; }
+      .sidebar-label, .sidebar-note { display: none; }
+      .sidebar nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+      .nav-button { margin: 0; width: auto; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-column, .camera-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .topbar, .page-heading { align-items: flex-start; flex-direction: column; }
+      .main { padding: 1.25rem 1rem 2rem; }
+      .metric-grid { grid-template-columns: 1fr 1fr; }
+      .capture-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">Static UI preview · Sample data only · No camera or database connection</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/>
+          <circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M9 15c1.8 1.2 4.2 1.2 6 0"/>
+        </svg>
+      </div>
+      <div><h1>Face Attendance</h1><p>Student portfolio · interface preview</p></div>
+    </div>
+    <div class="role-switch" role="group" aria-label="Preview role">
+      <button class="role-button active" type="button" data-role="teacher">Teacher</button>
+      <button class="role-button" type="button" data-role="student">Student</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <p class="sidebar-label">Workspace</p>
+      <nav id="teacherNav" aria-label="Teacher preview navigation">
+        <button class="nav-button active" type="button" data-target="teacher-overview">Overview</button>
+        <button class="nav-button" type="button" data-target="teacher-class">Class photo</button>
+        <button class="nav-button" type="button" data-target="teacher-live">Live sessions</button>
+        <button class="nav-button" type="button" data-target="teacher-review">Review matches</button>
+        <button class="nav-button" type="button" data-target="teacher-reports">Reports</button>
+      </nav>
+      <nav id="studentNav" aria-label="Student preview navigation" hidden>
+        <button class="nav-button active" type="button" data-target="student-overview">Overview</button>
+        <button class="nav-button" type="button" data-target="student-camera">Live camera</button>
+        <button class="nav-button" type="button" data-target="student-attendance">My attendance</button>
+        <button class="nav-button" type="button" data-target="student-enrolment">Enrolment</button>
+      </nav>
+      <p class="sidebar-note">This file is a design preview. Use the real Streamlit app for authenticated attendance.</p>
+    </aside>
+
+    <main class="main">
+      <section id="teacher-overview" class="view">
+        <div class="page-heading">
+          <div><p class="eyebrow">Teacher dashboard</p><h2>Good morning, Ayesha</h2><p class="lead">Here is what is happening in your classes today.</p></div>
+          <button class="button primary" type="button" data-target="teacher-live">Open live session</button>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><strong>4</strong><span>Active subjects</span></div>
+          <div class="metric"><strong>18</strong><span>Enrolled students</span></div>
+          <div class="metric"><strong>12</strong><span>Attendance sessions</span></div>
+          <div class="metric"><strong>92%</strong><span>Average attendance</span></div>
+        </div>
+        <div class="two-column">
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Classes</p><h3>Your subjects</h3></div><span class="muted">4 classes</span></div>
+            <div class="card-list">
+              <div class="item-card"><div class="item-top"><div><span class="code">MATH-10</span><h3>Mathematics</h3></div><span class="status active">Active</span></div><p>12 students · Next session today</p></div>
+              <div class="item-card"><div class="item-top"><div><span class="code">SCI-10</span><h3>Science</h3></div><span class="status active">Active</span></div><p>8 students · Class photo ready</p></div>
+              <div class="item-card"><div class="item-top"><div><span class="code">ENG-10</span><h3>English</h3></div><span class="status neutral">No open session</span></div><p>6 students · Report available</p></div>
+            </div>
+          </section>
+          <div>
+            <section class="panel">
+              <div class="panel-heading"><h3>Quick actions</h3></div>
+              <div class="quick-actions">
+                <button class="button primary" type="button" data-target="teacher-class">Upload a class photo</button>
+                <button class="button secondary" type="button" data-target="teacher-review">Review 2 unsure matches</button>
+                <button class="button secondary" type="button" data-target="teacher-reports">View attendance report</button>
+              </div>
+            </section>
+            <section class="panel"><p class="note">Students can check in from the secure FastAPI camera page when you open a live session.</p></section>
+          </div>
+        </div>
+        <section class="panel" style="margin-top:1rem">
+          <div class="panel-heading"><h3>Recent attendance</h3><button class="button secondary" type="button" data-target="teacher-review">View all</button></div>
+          <div class="card-list">
+            <div class="item-card face-row"><div class="avatar">AS</div><div><h3>Mathematics · Today</h3><p>Class-photo session · 12 students</p></div><span class="status review">Review needed</span></div>
+            <div class="item-card face-row"><div class="avatar">SC</div><div><h3>Science · Yesterday</h3><p>Live camera session · 8 students</p></div><span class="status present">Confirmed</span></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="teacher-class" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Class-photo matching</p><h2>Upload a class photo</h2><p class="lead">The API will detect faces and compare them only with students enrolled in the selected subject.</p></div></div>
+        <div class="two-column">
+          <section class="panel">
+            <div class="panel-heading"><h3>Mathematics (MATH-10)</h3><span class="status neutral">Subject selected</span></div>
+            <div class="upload-box">
+              <svg class="upload-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+              <div><h3>Choose a class photo</h3><p>JPG, PNG, or WEBP · Sample upload area</p></div>
+            </div>
+            <button class="button primary" type="button" data-preview-message="This is a static preview. The real app sends the photo to FastAPI.">Preview upload action</button>
+          </section>
+          <section class="panel"><h3>How it works</h3><ol class="steps"><li>Upload one class photo.</li><li>YuNet finds each face.</li><li>SFace compares enrolled references.</li><li>Unsure matches wait for your review.</li></ol></section>
+        </div>
+        <section class="panel" style="margin-top:1rem"><div class="panel-heading"><h3>Sample detection results</h3><span class="status review">2 need review</span></div><div class="card-list">
+          <div class="item-card face-row"><div class="avatar">AS</div><div><h3>Asha S.</h3><p>Match score 0.91</p></div><span class="status present">Present</span></div>
+          <div class="item-card face-row"><div class="avatar">?</div><div><h3>Unknown face</h3><p>Match score 0.31</p></div><span class="status review">Teacher review</span></div>
+        </div></section>
+      </section>
+
+      <section id="teacher-live" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Live attendance</p><h2>Open a live session</h2><p class="lead">Students choose the session on the browser camera page and check in with two photos.</p></div><button class="button primary" type="button" data-preview-message="Sample action: a live session would open here.">Open session</button></div>
+        <div class="two-column">
+          <section class="panel"><div class="panel-heading"><div><span class="code">MATH-10</span><h3>Mathematics · Live session</h3></div><span class="status open">Open</span></div><p class="muted">Session preview ID: 8f2c…a14 · 12 enrolled students</p><div class="quick-actions" style="margin-top:1rem"><button class="button secondary" type="button" data-preview-message="In the real app, students see this session on /live.">Preview student session</button><button class="button secondary" type="button" data-target="teacher-review">Review live matches</button></div></section>
+          <section class="panel"><h3>Student check-in</h3><ol class="steps"><li>Sign in as a student.</li><li>Allow browser camera access.</li><li>Capture a straight photo.</li><li>Turn as requested and capture again.</li></ol><p class="note" style="margin-top:1rem">No continuous video is sent. Only the two captured photos are processed.</p></section>
+        </div>
+      </section>
+
+      <section id="teacher-review" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Teacher review</p><h2>Unsure matches</h2><p class="lead">Nothing is marked absent until you confirm the session.</p></div><span class="status review">2 rows to review</span></div>
+        <section class="panel"><div class="item-card face-row"><div class="avatar">?</div><div><h3>Unknown face · Mathematics</h3><p>Match score 0.31 · Temporary crop expired in 23 hours</p></div><span class="status review">Review</span></div><div class="quick-actions" style="margin-top:1rem;grid-template-columns:repeat(3,minmax(0,1fr))"><button class="button primary" type="button" data-preview-message="Sample action: confirm this face as present.">Confirm present</button><button class="button secondary" type="button" data-preview-message="Sample action: assign an enrolled student.">Assign student</button><button class="button secondary" type="button" data-preview-message="Sample action: discard this crop.">Discard</button></div></section>
+        <section class="panel"><div class="panel-heading"><h3>Session confirmation</h3><span class="status neutral">Awaiting review</span></div><p class="muted">Confirm only after every review or unknown row has been resolved.</p><button class="button primary" type="button" data-preview-message="Sample action: confirm session and mark missing students absent.">Confirm session</button></section>
+      </section>
+
+      <section id="teacher-reports" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Reports</p><h2>Mathematics attendance</h2><p class="lead">Confirmed and closed sessions · Values below 75% are flagged.</p></div><button class="button secondary" type="button" data-preview-message="Sample action: download attendance-report.csv.">Download CSV</button></div>
+        <div class="metric-grid"><div class="metric"><strong>12</strong><span>Confirmed sessions</span></div><div class="metric"><strong>92%</strong><span>Class average</span></div><div class="metric"><strong>1</strong><span>Below 75%</span></div><div class="metric"><strong>18</strong><span>Students</span></div></div>
+        <section class="panel table-wrap"><table><thead><tr><th>Student</th><th>Present</th><th>Absent</th><th>Attendance</th><th>Flag</th></tr></thead><tbody><tr><td>Asha S.</td><td>11</td><td>1</td><td>91.7%</td><td class="ok">Meets 75%</td></tr><tr><td>Bilal K.</td><td>9</td><td>3</td><td>75.0%</td><td class="ok">Meets 75%</td></tr><tr><td>Clara R.</td><td>7</td><td>5</td><td>58.3%</td><td class="flag">Below 75%</td></tr></tbody></table></section>
+      </section>
+
+      <section id="student-overview" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Student dashboard</p><h2>Welcome, Asha</h2><p class="lead">Your subjects, attendance, and camera check-in in one place.</p></div><button class="button primary" type="button" data-target="student-camera">Open live camera</button></div>
+        <div class="metric-grid"><div class="metric"><strong>92%</strong><span>My attendance</span></div><div class="metric"><strong>3</strong><span>My subjects</span></div><div class="metric"><strong>1</strong><span>Open session</span></div><div class="metric"><strong>11</strong><span>Classes present</span></div></div>
+        <div class="two-column">
+          <section class="panel"><div class="panel-heading"><div><span class="code">MATH-10</span><h3>Mathematics · Live session</h3></div><span class="status open">Open now</span></div><p class="muted">Your teacher opened this session today.</p><button class="button primary" type="button" data-target="student-camera" style="margin-top:1rem">Check in with camera</button></section>
+          <section class="panel"><h3>My subjects</h3><div class="card-list"><div class="item-card"><h3>Mathematics</h3><p>MATH-10 · Teacher: Ayesha</p></div><div class="item-card"><h3>Science</h3><p>SCI-10 · Teacher: Ayesha</p></div><div class="item-card"><h3>English</h3><p>ENG-10 · Teacher: Ayesha</p></div></div></section>
+        </div>
+      </section>
+
+      <section id="student-camera" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Live camera check-in</p><h2>Mathematics · Live session</h2><p class="lead">Follow the steps below. This static preview does not access your camera.</p></div><span class="status neutral">Camera off</span></div>
+        <div class="camera-layout">
+          <div class="camera-frame">
+            <svg width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M9 15c1.8 1.2 4.2 1.2 6 0"/></svg>
+            <h3>Camera preview</h3><p>Allow camera access in the real app</p>
+          </div>
+          <div class="panel camera-controls"><h3>Check-in steps</h3><ol class="steps"><li>Keep your face straight and both eyes visible.</li><li>Capture the straight photo.</li><li>Turn toward the requested side.</li><li>Capture again and submit.</li></ol><button class="button primary" type="button" data-preview-message="Static preview: camera access is disabled in this file.">Start camera</button><button class="button secondary" type="button" data-preview-message="Static preview: straight photo capture is disabled.">Capture straight photo</button><button class="button secondary" type="button" data-preview-message="Static preview: attendance is sent only by the real API.">Mark my attendance</button></div>
+        </div>
+        <div class="capture-row"><div class="capture-box"><strong>Straight photo</strong>Sample capture area</div><div class="capture-box"><strong>Turned photo</strong>Sample capture area</div></div>
+        <p class="note" style="margin-top:1rem">The real page uses HTTPS on deployment and sends only the two captured photos to FastAPI.</p>
+      </section>
+
+      <section id="student-attendance" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">My attendance</p><h2>Attendance history</h2><p class="lead">Only your own attendance records are shown.</p></div><span class="status present">92% overall</span></div>
+        <section class="panel"><div class="history-list">
+          <div class="item-card face-row"><div class="avatar">MA</div><div><h3>Mathematics · Today</h3><p>Live camera · Present</p></div><span class="status present">Present</span></div>
+          <div class="item-card face-row"><div class="avatar">SC</div><div><h3>Science · Yesterday</h3><p>Class photo · Teacher confirmed</p></div><span class="status present">Present</span></div>
+          <div class="item-card face-row"><div class="avatar">EN</div><div><h3>English · Monday</h3><p>Class photo · Missing</p></div><span class="status absent">Absent</span></div>
+        </div></section>
+      </section>
+
+      <section id="student-enrolment" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Face enrolment</p><h2>Your face references</h2><p class="lead">Upload 3 to 5 photos. Each photo must contain exactly one face.</p></div><span class="status present">Enrolled</span></div>
+        <div class="two-column"><section class="panel"><div class="upload-box"><svg class="upload-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><div><h3>Add enrolment photos</h3><p>Consent is required before registration</p></div></div><button class="button primary" type="button" data-preview-message="Static preview: enrolment upload is disabled.">Choose photos</button></section><section class="panel"><h3>Privacy</h3><p class="muted">Photos are processed in memory. Only unsure review crops are kept temporarily for teacher review.</p><p class="note">You can remove your account and face embeddings from the real student dashboard.</p></section></div>
+      </section>
+
+      <div id="previewMessage" class="toast" role="status"></div>
+    </main>
+  </div>
+  <footer class="footer">Face Attendance · Light, simple, teacher-reviewed attendance · Preview only</footer>
+
+  <script>
+    const roleButtons = document.querySelectorAll('[data-role]');
+    const views = document.querySelectorAll('.view');
+    const teacherNav = document.getElementById('teacherNav');
+    const studentNav = document.getElementById('studentNav');
+    const message = document.getElementById('previewMessage');
+    let currentRole = 'teacher';
+
+    function showView(target) {
+      views.forEach((view) => { view.hidden = view.id !== target; });
+      document.querySelectorAll('.nav-button').forEach((button) => {
+        button.classList.toggle('active', button.dataset.target === target);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      roleButtons.forEach((button) => button.classList.toggle('active', button.dataset.role === role));
+      teacherNav.hidden = role !== 'teacher';
+      studentNav.hidden = role !== 'student';
+      showView(role === 'teacher' ? 'teacher-overview' : 'student-overview');
+    }
+
+    roleButtons.forEach((button) => button.addEventListener('click', () => setRole(button.dataset.role)));
+    document.querySelectorAll('[data-target]').forEach((button) => {
+      button.addEventListener('click', () => showView(button.dataset.target));
+    });
+    document.querySelectorAll('[data-preview-message]').forEach((button) => {
+      button.addEventListener('click', () => {
+        message.textContent = button.dataset.previewMessage;
+        message.classList.add('visible');
+        window.clearTimeout(window.previewMessageTimer);
+        window.previewMessageTimer = window.setTimeout(() => message.classList.remove('visible'), 4500);
+      });
+    });
+  </script>
+</body>
+</html>

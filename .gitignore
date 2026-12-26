@@ -1,0 +1,13 @@
+.env
+**/.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+api/models/*.onnx
+api/models/*.part
+api/.tmp/
+.tmp/
+.DS_Store

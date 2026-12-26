@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: face-attendance-api
+    runtime: docker
+    dockerfilePath: api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: PRESENT_THRESHOLD
+        value: "0.363"
+      - key: REVIEW_THRESHOLD
+        value: "0.25"
+      - key: LIVENESS_MINUTES
+        value: "10"
+      - key: MODEL_DIR
+        value: /app/models
+      - key: TEMP_DIR
+        value: /tmp/face-crops

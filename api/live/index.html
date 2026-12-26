@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face Attendance · Live camera</title>
+  <link rel="stylesheet" href="/live.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">FA</span>
+      <div>
+        <h1>Face Attendance</h1>
+        <p>Live camera check-in</p>
+      </div>
+    </div>
+    <button id="logoutButton" class="button secondary hidden" type="button">Log out</button>
+  </header>
+
+  <main class="page-shell">
+    <section id="loginPanel" class="panel auth-panel">
+      <p class="eyebrow">Student access</p>
+      <h2>Sign in to scan your face</h2>
+      <p class="lead">Use your student account to see open attendance sessions and check in with your camera.</p>
+      <form id="loginForm" class="stack-form">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button primary" type="submit">Sign in</button>
+      </form>
+      <p id="loginMessage" class="message" role="status"></p>
+      <p class="fine-print">Your camera stays in this browser until you capture a photo. Photos are processed by the attendance API and are not saved as daily photos.</p>
+    </section>
+
+    <section id="appPanel" class="hidden">
+      <div class="panel welcome-panel">
+        <div>
+          <p class="eyebrow">Student check-in</p>
+          <h2 id="welcomeName">Welcome</h2>
+          <p class="lead">Choose a session below. You can check in to a live session or a class-photo session that is still open for review.</p>
+        </div>
+        <button id="refreshButton" class="button secondary" type="button">Refresh sessions</button>
+      </div>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Available now</p>
+            <h2>Attendance sessions</h2>
+          </div>
+          <span id="sessionCount" class="muted"></span>
+        </div>
+        <div id="sessionList" class="session-list">
+          <p class="empty">Loading sessions…</p>
+        </div>
+      </section>
+
+      <section id="cameraPanel" class="panel hidden">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Live camera</p>
+            <h2 id="cameraTitle">Scan your face</h2>
+          </div>
+          <span id="cameraStatus" class="status neutral">Camera off</span>
+        </div>
+        <p id="selectedSession" class="muted"></p>
+        <div class="camera-grid">
+          <div class="video-wrap">
+            <video id="video" autoplay muted playsinline></video>
+            <div id="cameraPlaceholder" class="camera-placeholder">Allow camera access to begin.</div>
+          </div>
+          <div class="camera-controls">
+            <ol class="steps">
+              <li>Keep your face straight and both eyes visible.</li>
+              <li>Capture the straight photo.</li>
+              <li>Turn toward the requested side of the photo and capture again.</li>
+            </ol>
+            <button id="startCamera" class="button primary" type="button">Start camera</button>
+            <button id="captureStraight" class="button primary" type="button" disabled>Capture straight photo</button>
+            <button id="captureTurned" class="button primary" type="button" disabled>Capture turned photo</button>
+            <button id="checkIn" class="button primary" type="button" disabled>Mark my attendance</button>
+            <button id="stopCamera" class="button secondary" type="button" disabled>Stop camera</button>
+          </div>
+        </div>
+        <div id="capturedPreviews" class="preview-grid hidden">
+          <figure>
+            <figcaption>Straight photo</figcaption>
+            <img id="straightPreview" alt="Captured straight face">
+          </figure>
+          <figure>
+            <figcaption>Turned photo</figcaption>
+            <img id="turnedPreview" alt="Captured turned face">
+          </figure>
+        </div>
+        <p id="cameraMessage" class="message" role="status"></p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">Face Attendance · Private, teacher-reviewed attendance</footer>
+  <script src="/live.js"></script>
+</body>
+</html>

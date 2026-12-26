@@ -1,0 +1,14 @@
+.git
+.venv
+**/.env
+**/.env.*
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+api/.tmp
+api/models/*.onnx
+api/models/*.part
+.tmp
+ui
+.DS_Store
