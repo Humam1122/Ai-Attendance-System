@@ -188,7 +188,7 @@ def login_screen() -> None:
                     )
                     email = st.text_input("Email", key="login_email")
                     password = st.text_input("Password", type="password", key="login_password")
-                    submitted = st.form_submit_button("Sign in", type="primary", use_container_width=True)
+                    submitted = st.form_submit_button("Sign in", type="primary", width="stretch")
                 if submitted:
                     try:
                         result = new_client().post(
@@ -208,7 +208,7 @@ def login_screen() -> None:
                     email = st.text_input("Email", key="register_email")
                     password = st.text_input("Password", type="password", key="register_password")
                     consent = st.checkbox("I consent to my face photos being used for attendance.", key="register_consent")
-                    submitted = st.form_submit_button("Create account", type="primary", use_container_width=True)
+                    submitted = st.form_submit_button("Create account", type="primary", width="stretch")
                 if submitted:
                     if not consent:
                         st.error("Consent is required.")
@@ -269,7 +269,7 @@ def _teacher_take_attendance(client: ApiClient, subject: dict, subject_sessions:
             key=f"class_photo_{sid}",
         )
         if photo is not None:
-            st.image(photo, use_container_width=True)
+            st.image(photo, width="stretch")
         if st.button("Process photo", type="primary", key=f"proc_{sid}"):
             if photo is None:
                 st.error("Upload a photo first.")
@@ -499,7 +499,7 @@ def teacher_view(client: ApiClient, user: dict) -> None:
         st.html(f'<p class="sidebar-user">{e(user.get("name", ""))} · Teacher</p>')
         nav = st.radio("Menu", ["Classes", "New class"], key="teacher_nav")
         st.divider()
-        if st.button("Log out", key="logout_teacher", use_container_width=True):
+        if st.button("Log out", key="logout_teacher", width="stretch"):
             _clear_session()
             st.rerun()
 
@@ -562,7 +562,7 @@ def _student_live_status_bar(token: str | None) -> None:
     with c1:
         st.success(f"Live check-in is open right now for: **{names}**")
     with c2:
-        if st.button("Open now", key="live_banner_refresh", use_container_width=True):
+        if st.button("Open now", key="live_banner_refresh", width="stretch"):
             invalidate_cache()
             st.rerun()
 
@@ -581,7 +581,7 @@ def student_classes_view(client: LocalClient) -> None:
             with c1:
                 code = st.text_input("Join code", placeholder="CS401", key="join_code", label_visibility="collapsed")
             with c2:
-                submitted = st.form_submit_button("Join", type="primary", use_container_width=True)
+                submitted = st.form_submit_button("Join", type="primary", width="stretch")
         if submitted:
             if not code.strip():
                 st.error("Enter a join code.")
@@ -705,7 +705,7 @@ def student_face_setup(client: ApiClient) -> None:
             cols = st.columns(min(len(photos), 5))
             for col, photo in zip(cols, photos):
                 with col:
-                    st.image(photo, use_container_width=True)
+                    st.image(photo, width="stretch")
         if st.button("Save photos", type="primary", key="enrol_face_upload"):
             if not 3 <= len(photos or []) <= 5:
                 st.error("Select 3 to 5 photos.")
@@ -751,7 +751,7 @@ def student_face_setup(client: ApiClient) -> None:
             cols = st.columns(min(len(captured), 5))
             for idx, (col, img_bytes) in enumerate(zip(cols, captured)):
                 with col:
-                    st.image(img_bytes, caption=f"#{idx + 1}", use_container_width=True)
+                    st.image(img_bytes, caption=f"#{idx + 1}", width="stretch")
 
             b1, b2 = st.columns([1, 1])
             with b1:
@@ -798,7 +798,7 @@ def student_view(client: ApiClient, user: dict) -> None:
         st.html(f'<p class="sidebar-user">{e(user.get("name", ""))} · Student</p>')
         nav = st.radio("Menu", ["Classes", "Face setup", "Account"], key="student_nav")
         st.divider()
-        if st.button("Log out", key="logout_student", use_container_width=True):
+        if st.button("Log out", key="logout_student", width="stretch"):
             _clear_session()
             st.rerun()
 
