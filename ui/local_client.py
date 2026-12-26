@@ -39,17 +39,31 @@ def _invalidate_user_cache(role: str, user_id: str) -> None:
         _user_cache.pop((role, str(user_id)), None)
 
 
+def _flatten_secrets(mapping) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for key, value in mapping.items():
+        if isinstance(value, (str, int, float, bool)):
+            result[str(key).strip()] = str(value).strip()
+        elif hasattr(value, "items"):
+            result.update(_flatten_secrets(value))
+    return result
+
+
 def load_secrets_into_env(st_secrets=None) -> None:
-    """Copy top-level Streamlit Secrets strings into os.environ (never overwriting existing)."""
+    """Copy Streamlit Secrets (top-level or nested TOML tables) into os.environ."""
     if st_secrets is None:
         return
     try:
-        items = dict(st_secrets)
+        flat = _flatten_secrets(st_secrets)
     except Exception:
         return
-    for key, value in items.items():
-        if isinstance(value, (str, int, float, bool)):
-            os.environ.setdefault(str(key), str(value))
+    changed = False
+    for key, value in flat.items():
+        if value and not os.environ.get(key):
+            os.environ[key] = value
+            changed = True
+    if changed:
+        get_settings.cache_clear()
 
 
 @lru_cache
@@ -182,6 +196,15 @@ class LocalClient:
 
     def _settings_and_db(self) -> tuple[Settings, SupabaseDB]:
         settings = get_settings()
+        if not settings.supabase_url or not settings.supabase_service_role_key:
+            try:
+                import streamlit as st
+
+                load_secrets_into_env(st.secrets)
+            except Exception:
+                pass
+            get_settings.cache_clear()
+            settings = get_settings()
         db = _cached_db(settings.supabase_url, settings.supabase_service_role_key)
         return settings, db
 
