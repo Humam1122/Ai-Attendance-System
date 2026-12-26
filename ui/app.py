@@ -161,6 +161,27 @@ def _restore_session() -> None:
         st.query_params.pop("s", None)
 
 
+def notify(kind: str, message: str) -> None:
+    """Persist a toast + notice across st.rerun() so users always see the result."""
+    st.session_state["pending_notice"] = (kind, message)
+
+
+def _flush_notice() -> None:
+    notice = st.session_state.pop("pending_notice", None)
+    if not notice:
+        return
+    kind, message = notice
+    st.toast(message)
+    if kind == "success":
+        st.success(message)
+    elif kind == "warning":
+        st.warning(message)
+    elif kind == "error":
+        st.error(message)
+    else:
+        st.info(message)
+
+
 def heading(title: str, subtitle: str = "") -> None:
     sub = f'<p class="page-sub">{e(subtitle)}</p>' if subtitle else ""
     st.html(f'<h1 class="page-title">{e(title)}</h1>{sub}')
@@ -250,7 +271,7 @@ def teacher_create_class(client: ApiClient) -> None:
                     created = client.post("/api/teachers/subjects", {"name": name.strip(), "code": code.strip()})
                     invalidate_cache()
                     st.session_state.selected_subject_id = str(created["id"])
-                    st.success(f"Created {name.strip()} ({code.strip()}).")
+                    notify("success", f"Created {name.strip()} ({code.strip()}).")
                     st.rerun()
                 except ApiError as exc:
                     show_error(exc)
@@ -281,7 +302,8 @@ def _teacher_take_attendance(client: ApiClient, subject: dict, subject_sessions:
                             {"photo": image_to_base64(photo)},
                         )
                         invalidate_cache()
-                        st.success(f"Saved ({friendly_status_label(res['status'])}). Open the Attendance tab to finalize.")
+                        status_label = friendly_status_label(res.get("status"))
+                        notify("success", f"Class photo processed ({status_label}). Open the Attendance tab to view or finalize.")
                         st.rerun()
                     except (ApiError, ValueError) as exc:
                         show_error(exc)
@@ -294,17 +316,17 @@ def _teacher_take_attendance(client: ApiClient, subject: dict, subject_sessions:
                 try:
                     client.post(f"/api/teachers/sessions/{open_live[0]['id']}/close-live")
                     invalidate_cache()
-                    st.success("Session closed.")
+                    notify("success", "Live session closed and finalized.")
                     st.rerun()
                 except ApiError as exc:
                     show_error(exc)
         else:
-            st.caption("Students check in from the browser camera page.")
+            st.caption("Students check in directly from their Classes tab.")
             if st.button("Start live session", type="primary", key=f"open_live_{sid}"):
                 try:
                     client.post(f"/api/teachers/subjects/{sid}/live-sessions")
                     invalidate_cache()
-                    st.success("Live session started.")
+                    notify("success", "Live session started! Students can now check in.")
                     st.rerun()
                 except ApiError as exc:
                     show_error(exc)
@@ -382,6 +404,7 @@ def _teacher_subject_attendance(client: ApiClient, subject: dict, subject_sessio
                                 },
                             )
                             invalidate_cache()
+                            notify("success", "Attendance decision saved.")
                             st.rerun()
                         except ApiError as exc:
                             show_error(exc)
@@ -402,6 +425,7 @@ def _teacher_subject_attendance(client: ApiClient, subject: dict, subject_sessio
                 try:
                     client.post(f"/api/teachers/sessions/{details['id']}/close-live")
                     invalidate_cache()
+                    notify("success", "Live session closed and missing students marked absent.")
                     st.rerun()
                 except ApiError as exc:
                     show_error(exc)
@@ -410,6 +434,7 @@ def _teacher_subject_attendance(client: ApiClient, subject: dict, subject_sessio
                 try:
                     client.post(f"/api/teachers/sessions/{details['id']}/confirm")
                     invalidate_cache()
+                    notify("success", "Session confirmed and missing students marked absent.")
                     st.rerun()
                 except ApiError as exc:
                     show_error(exc)
@@ -648,10 +673,14 @@ def student_classes_view(client: LocalClient) -> None:
                                         )
                                         st.session_state.pop(dir_key, None)
                                         invalidate_cache()
+                                        status = result.get("status")
+                                        reason = result.get("reason") or "Check-in submitted."
                                         if result.get("passed"):
-                                            st.success(result.get("reason", "Marked present."))
+                                            notify("success", f"Face matched! {reason}")
+                                        elif status == "review":
+                                            notify("warning", f"Needs teacher review: {reason}")
                                         else:
-                                            st.warning(result.get("reason", "Needs teacher review."))
+                                            notify("error", f"Check-in not matched: {reason}")
                                         st.rerun()
                                     except (ApiError, ValueError) as exc:
                                         show_error(exc)
@@ -818,6 +847,7 @@ def main() -> None:
 
     client = new_client(st.session_state.token)
     user = st.session_state.get("user", {})
+    _flush_notice()
     if user.get("role") == "teacher":
         teacher_view(client, user)
     else:

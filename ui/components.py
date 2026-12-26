@@ -1,7 +1,14 @@
 from __future__ import annotations
 
 import html
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+
+try:
+    from zoneinfo import ZoneInfo
+
+    PKT = ZoneInfo("Asia/Karachi")
+except Exception:
+    PKT = timezone(timedelta(hours=5))
 
 
 def e(value) -> str:
@@ -14,8 +21,9 @@ def friendly_date(value: str | None) -> str:
     raw = str(value).strip()
     try:
         dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
-        if dt.tzinfo is not None:
-            dt = dt.astimezone()
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.astimezone(PKT)
         return dt.strftime("%b %d, %Y · %I:%M %p").replace(" 0", " ")
     except ValueError:
         return raw[:16].replace("T", " ")
