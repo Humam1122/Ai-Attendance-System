@@ -71,15 +71,23 @@ def _cached_db(url: str, service_role_key: str) -> SupabaseDB:
     return SupabaseDB(url, service_role_key)
 
 
+def _model_ready(path: Path) -> bool:
+    return path.exists() and path.stat().st_size >= 1000
+
+
 def _ensure_models(settings: Settings) -> None:
-    if settings.yunet_model.exists() and settings.sface_model.exists():
+    if _model_ready(settings.yunet_model) and _model_ready(settings.sface_model):
         return
     with _model_lock:
-        if settings.yunet_model.exists() and settings.sface_model.exists():
+        if _model_ready(settings.yunet_model) and _model_ready(settings.sface_model):
             return
-        from scripts.download_models import download_models
+        from scripts.download_models import MODELS, download_model
 
-        download_models(settings.model_dir)
+        settings.model_dir.mkdir(parents=True, exist_ok=True)
+        for filename, url in MODELS.items():
+            destination = settings.model_dir / filename
+            if not _model_ready(destination):
+                download_model(url, destination)
 
 
 @lru_cache
